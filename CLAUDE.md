@@ -2,41 +2,50 @@
 
 このリポジトリは **自主開発のポートフォリオ** です。実務の成果物ではありません。
 
-## 役割
+## 最初に読むもの
+- 工程の全体像：`docs/process/flow.md`
+- ゲートとレビュー票：`docs/process/gates.md`
+- 仕様の凍結と変更：`docs/process/change-control.md`
+- 何を作るか：`docs/spec.md`／どう作るか：`docs/design.md`／API・データの正本：`contracts/`
 
-- Claude Code の担当は「どう作るか」：詳細設計・実装・テストコード・CI/CD・IaC・PR作成・README。
-- 「何を作るか・それで正しいか」は司令塔（Claudeプロジェクト「実績づくり」）と本人が決める。要件（`docs/requirements.md`）と基本設計（`docs/design.md`）は勝手に変えない。変えたほうがよいと思ったら、Issue にコメントして `needs-human` を付ける。
-- 工程の全体像は `docs/process/flow.md` を読むこと。
+## 役割
+- Claude Code の担当は「どう作るか」：仕様のレビュー（G1）、実装、テスト、CI/CD・IaC、PR、README。
+- 「何を作るか・それで正しいか」は司令塔（Claudeプロジェクト「実績づくり」）が決め、本人が承認する。
+- **`docs/spec.md`・`docs/design.md`・`contracts/` は凍結されている。実装のPRで変えない。** 変えないと満たせないときは、実装を止めて変更要求 Issue（`change-request`）を起票する。
+- 司令塔のレビュー指摘には、対応表で一度に返す（`gates.md` 1-4）。
+
+## コマンド
+| コマンド | 工程 |
+|---|---|
+| `/review-spec <PR番号>` | G1：仕様PRを、実装する立場でレビューする |
+| `/implement-issue <Issue番号>` | 着手前チェック → 実装 → テスト |
+| `/open-pr <Issue番号>` | セルフチェック票を付けて PR を出す（G2） |
 
 ## 作業の進め方
-
-1. `ready` ラベルの Issue を1件選ぶ。着手したら `in-progress` に付け替える。
-2. ブランチは `feat/<Issue番号>-<短い説明>`（修正は `fix/…`）。
-3. Issue の受け入れ条件と、参照先の `docs/` を読んでから実装する。
-4. 設計上の判断をしたら `docs/adr/` に ADR を追加する（`0000-template.md` をコピー）。
-5. テストを書き、`make test` と `make lint` を通す。
-6. PR を出す（`.github/PULL_REQUEST_TEMPLATE.md` の型で、`Closes #<番号>` を入れる）。ラベルを `review` に付け替える。
-7. 受け入れ条件をすべて満たすまで `review` にしない。満たせない項目があれば PR に理由を書き、`needs-human` を付ける。
-
-工程ごとのコマンド：`/implement-issue <番号>`、`/write-tests`、`/open-pr`
+1. `ready` の Issue を1件選び、**着手前チェック（gates.md 4章）** を行う。不足があれば一括でコメントし、`ready` を外して止まる。推測で埋めない。
+2. 着手したら `in-progress` に付け替え、ブランチ `feat/<Issue番号>-<短い説明>`（修正は `fix/…`）を切る。
+3. 受け入れ条件ごとにテストを書く（正常・境界・異常）。テスト名かコメントに受け入れ条件ID（F-xx）を書く。外部サービスはモックする。
+4. API とデータは契約ファイルに合わせる。契約テストを通す。
+5. 設計の範囲内で細部を決めたら、PR に理由を書く。設計そのものを変える必要があれば、変更要求を起票する。
+6. 仮に済ませる部分は `TODO(仮):#Issue番号` を書き、`仮実装` ラベルの解消 Issue を作る。黙って仮実装しない。
+7. Issue の範囲外の変更（ついでの修正・リファクタ）はしない。気づいたら別 Issue を起票する。
+8. `make test`・`make lint` を通し、`/open-pr` で PR を出す。受け入れ条件をすべて満たすまで `review` にしない。
 
 ## 禁止事項
-
-- `main` への直接 push、PR のマージ（マージは本人だけが行う）
-- AWS リソースを削除・変更するコマンドの手動実行（`cdk destroy`、`aws … delete-*` など）。デプロイと削除は GitHub Actions のワークフロー経由のみ
+- `main` への直接 push、PR のマージ（マージは本人だけ）
+- AWS リソースを削除・変更するコマンドの手動実行（`cdk destroy`、`aws … delete-*` など）。デプロイと削除は GitHub Actions 経由のみ
 - 秘密情報（AWS アクセスキー、トークン、パスワード）をコード・コミット・ログ・PR に書くこと
 - 実名の顧客・雇用先企業名、本人の家族・生活の情報をリポジトリに入れること
-- README やドキュメントで、このリポジトリを「実務で導入した」「本番運用中」と書くこと。必ず「自主開発・ポートフォリオ」と明記する
+- README やドキュメントで「実務で導入した」「本番運用中」と書くこと。必ず「自主開発・ポートフォリオ」と明記する
+- 版をファイル名で管理すること（`spec_v2.md` など）
 
 ## AWS の制約（無料プラン）
-
 - 無料プランの範囲で作る。NAT Gateway・常時起動の EC2・ALB は使わない
-- フロントは静的配信（S3＋CloudFront または GitHub Pages）、バックエンドはサーバーレス（Lambda、API Gateway、DynamoDB など）を基本にする
+- フロントは静的配信（S3＋CloudFront または GitHub Pages）、バックエンドはサーバーレス（Lambda、API Gateway、DynamoDB など）が基本
 - IaC は AWS CDK。デプロイは `main` へのマージ時に GitHub Actions（OIDC）が行う
 - 新しいサービスを使うときは、無料プランで使えるかを確認し、PR に書く
 
 ## コーディング
-
-- 迷ったら単純な方を選ぶ。ポートフォリオなので「読んで分かる」ことを優先する
-- 公開されて読まれる前提で、コメントと README は日本語で丁寧に書く
+- 迷ったら単純な方を選ぶ。「読んで分かる」ことを優先する
+- コメントと README は日本語で丁寧に書く
 - 依存パッケージは必要最小限。追加したら PR に理由を書く

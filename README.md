@@ -8,6 +8,8 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
 生成AIを場当たり的に使うのではなく、**工程ごとにAIの役割・入力・出力・チェック観点・人の承認を定義した開発フロー** で開発しています。
 
 - 工程定義：[`docs/process/flow.md`](docs/process/flow.md)
+- ゲートとレビュー票：[`docs/process/gates.md`](docs/process/gates.md)
+- 仕様の凍結と変更：[`docs/process/change-control.md`](docs/process/change-control.md)
 - Claude Code のルール：[`CLAUDE.md`](CLAUDE.md)
 - 工程ごとのコマンド：[`.claude/commands/`](.claude/commands/)
 - ガードレール（main への push・マージ禁止、コミット前テスト）：[`.claude/settings.json`](.claude/settings.json)、[`.claude/hooks/guard.sh`](.claude/hooks/guard.sh)
@@ -20,17 +22,21 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
  本人 ──マージ──▶ GitHub Actions（OIDC）──▶ AWS
 ```
 
+## 文書は最小限
+
+テーマごとの文書は **`docs/spec.md`（何を作るか）・`docs/design.md`（どう作るか）・`contracts/`（API とデータの正本）だけ** です。
+仕様は G1 ゲートで固め切って凍結し、変更は変更要求を通して節目でまとめて反映します。仕様書の版が v7、v8 と増え続けない作りにしています。
+
 ## 構成
 
 ```
 ├─ CLAUDE.md               Claude Code のルール
 ├─ docs/
-│   ├─ process/flow.md     工程定義
-│   ├─ requirements.md     要件定義（テンプレート）
-│   ├─ design.md           基本設計（テンプレート）
-│   ├─ test-plan.md        テスト計画（テンプレート）
-│   ├─ adr/                設計判断の記録
+│   ├─ process/            工程定義・ゲート・仕様の変更管理
+│   ├─ spec.md             仕様（テンプレート）
+│   ├─ design.md           設計（テンプレート）
 │   └─ setup/              AWS の初期設定手順
+├─ contracts/              API・データの正本（OpenAPI など）
 ├─ .claude/                コマンド・権限・フック
 ├─ .github/                Issue／PR テンプレート、CI・デプロイ・削除ワークフロー
 ├─ infra/bootstrap/        OIDC・デプロイ用ロール・予算アラーム（CloudFormation）
@@ -43,7 +49,7 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
 1. GitHub で「Use this template」から新しいリポジトリを作る（最初は非公開）
 2. `scripts/setup-labels.sh <owner>/<repo>` でラベルを作る
 3. Settings → Actions → Variables に `AWS_DEPLOY_ROLE_ARN` と `AWS_REGION` を設定（[`docs/setup/aws-bootstrap.md`](docs/setup/aws-bootstrap.md)）
-4. `docs/requirements.md` と `docs/design.md` を埋め、`Makefile` の `test` / `lint` をテーマに合わせて設定する
+4. 司令塔が `docs/spec.md`・`docs/design.md`・`contracts/` を作り、G1 を通す。`Makefile` の `test` / `lint` をテーマに合わせて設定する
 
 ## AWS について
 
