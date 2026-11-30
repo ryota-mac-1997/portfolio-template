@@ -1,0 +1,52 @@
+name: Deploy
+
+# main へのマージ（＝本人の承認）で AWS にデプロイする。
+# 認証は OIDC。長期のアクセスキーは使わない。
+# リポジトリ変数 AWS_DEPLOY_ROLE_ARN が未設定のあいだは何もしない。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+
+      - name: Test
+        run: make test
+
+      - name: Deploy
+        run: make deploy
+
+  not-configured:
+    if: ${{ vars.AWS_DEPLOY_ROLE_ARN == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "AWS_DEPLOY_ROLE_ARN が未設定のため、デプロイをスキップしました（docs/setup/aws-bootstrap.md 参照）。"
