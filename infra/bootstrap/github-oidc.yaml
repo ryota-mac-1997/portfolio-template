@@ -1,41 +1,40 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  ポートフォリオ用の土台。GitHub Actions から長期キーなしで AWS に入るための OIDC 設定、
-  デプロイ用 IAM ロール（CDK のブートストラップロールを引き受けるだけの最小権限）、
-  予算アラームを作成する。AWS アカウントごとに一度だけ作成する。
+  Portfolio bootstrap. GitHub OIDC provider, a least-privilege deploy role that can only
+  assume the CDK bootstrap roles, and an optional budget alarm. Create once per AWS account.
 
 Parameters:
   GitHubOwner:
     Type: String
     Default: ryota-mac-1997
-    Description: GitHub のユーザー名（または組織名）
+    Description: GitHub user or organization name
   RepositoryPattern:
     Type: String
     Default: "*"
     Description: >-
-      デプロイを許可するリポジトリ名。"*" で GitHubOwner 配下のすべて。
-      1つに絞る場合はリポジトリ名を入れる（例：agent-demo）
+      Repository allowed to deploy. "*" allows every repository under GitHubOwner.
+      Set a single repository name to restrict it (e.g. agent-demo)
   CreateOIDCProvider:
     Type: String
     AllowedValues: ["true", "false"]
     Default: "true"
-    Description: GitHub の OIDC プロバイダーがこのアカウントにまだない場合は true
+    Description: true if this account does not have the GitHub OIDC provider yet
   CreateBudget:
     Type: String
     AllowedValues: ["true", "false"]
     Default: "false"
     Description: >-
-      予算アラームを作る場合は true。無料プラン（AWS new を含む）は課金が発生しないため false でよい。
-      有料プランに切り替えたら true にしてスタックを更新する
+      true to create a budget alarm. Not needed on the Free plan (including AWS new) because no charges occur.
+      Set to true and update the stack after switching to the Paid plan
   BudgetEmail:
     Type: String
     Default: ""
-    Description: 予算アラームの通知先メールアドレス（CreateBudget が true のときだけ使う）
+    Description: Email address for budget alerts (used only when CreateBudget is true)
   MonthlyBudgetUSD:
     Type: Number
     Default: 10
     MinValue: 1
-    Description: 月の予算（USD）。クレジット適用前の利用額で判定する
+    Description: Monthly budget in USD, evaluated on usage before credits
 
 Conditions:
   ShouldCreateProvider: !Equals [!Ref CreateOIDCProvider, "true"]
@@ -129,5 +128,5 @@ Resources:
 
 Outputs:
   DeployRoleArn:
-    Description: GitHub のリポジトリ変数 AWS_DEPLOY_ROLE_ARN に設定する値
+    Description: Set this as the GitHub repository variable AWS_DEPLOY_ROLE_ARN
     Value: !GetAtt GitHubDeployRole.Arn
