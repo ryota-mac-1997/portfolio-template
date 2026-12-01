@@ -20,9 +20,17 @@ Parameters:
     AllowedValues: ["true", "false"]
     Default: "true"
     Description: GitHub の OIDC プロバイダーがこのアカウントにまだない場合は true
+  CreateBudget:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: >-
+      予算アラームを作る場合は true。無料プラン（AWS new を含む）は課金が発生しないため false でよい。
+      有料プランに切り替えたら true にしてスタックを更新する
   BudgetEmail:
     Type: String
-    Description: 予算アラームの通知先メールアドレス
+    Default: ""
+    Description: 予算アラームの通知先メールアドレス（CreateBudget が true のときだけ使う）
   MonthlyBudgetUSD:
     Type: Number
     Default: 10
@@ -31,6 +39,7 @@ Parameters:
 
 Conditions:
   ShouldCreateProvider: !Equals [!Ref CreateOIDCProvider, "true"]
+  ShouldCreateBudget: !Equals [!Ref CreateBudget, "true"]
 
 Resources:
   GitHubOIDCProvider:
@@ -80,6 +89,7 @@ Resources:
 
   MonthlyBudget:
     Type: AWS::Budgets::Budget
+    Condition: ShouldCreateBudget
     Properties:
       Budget:
         BudgetName: portfolio-monthly
