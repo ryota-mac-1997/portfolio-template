@@ -1,0 +1,45 @@
+name: Destroy
+
+# AWS のデモ環境を削除する。手動実行のみ。本人の承認後に実行する。
+# 誤操作を防ぐため、入力欄に destroy と入力しないと動かない。
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "削除する場合は destroy と入力"
+        required: true
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  destroy:
+    if: ${{ github.event.inputs.confirm == 'destroy' && vars.AWS_DEPLOY_ROLE_ARN != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+
+      - name: Destroy
+        run: make destroy
