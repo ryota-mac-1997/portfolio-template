@@ -56,6 +56,10 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
 - GitHub Actions から AWS へは OIDC で接続し、長期のアクセスキーは使いません
 - デプロイは `main` へのマージ時のみ。マージは本人が行います
 
+## フィードバック
+
+不具合・改善案・質問は [Issue](../../issues/new/choose) で教えてください。Pull Request は受け付けていません（[CONTRIBUTING.md](CONTRIBUTING.md)）。フォークして自由に使っていただいて構いません（[MIT License](LICENSE)）。
+
 ---
 
 このリポジトリは個人の自主開発・ポートフォリオです。

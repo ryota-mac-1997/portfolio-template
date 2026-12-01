@@ -1,5 +1,5 @@
 ---
-name: 変更要求
+name: （内部用）変更要求
 about: 凍結した仕様（spec・design・contracts）を変えたいとき
 title: "[change] "
 labels: "change-request"
