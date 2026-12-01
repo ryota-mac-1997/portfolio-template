@@ -51,6 +51,10 @@ npx aws-cdk@latest bootstrap aws://${ACCOUNT_ID}/${REGION}
 
 ※ これは「秘密情報」ではないので Variables に入れる。アクセスキーはどこにも登録しない。
 
-## 4. 確認
+## 4. 既存スタックの更新（テンプレートを直したとき）
+CloudFormation →「portfolio-bootstrap」→「スタックを更新」→「既存テンプレートを置き換える」→ 新しい `github-oidc.yaml` をアップロード → パラメータはそのまま → 最後に IAM のチェックを入れて送信
+
+## 5. 確認
 - リポジトリの Actions →「Deploy」→「Run workflow」で手動実行し、`Configure AWS credentials (OIDC)` が成功すれば接続できている
+- `Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity` が出た場合は、GitHub の sub の形式を疑う。2026-07-15 以降に作ったリポジトリは `repo:OWNER@OWNER_ID/REPO@REPO_ID:ref:refs/heads/main` の形式になる。テンプレートは両方の形式を受け付けるが、`GitHubOwnerId` が正しいかを確認する
 - `infra/cdk.json` がまだないテンプレートの段階では、デプロイ自体はスキップされる

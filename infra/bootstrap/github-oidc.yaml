@@ -8,6 +8,12 @@ Parameters:
     Type: String
     Default: ryota-mac-1997
     Description: GitHub user or organization name
+  GitHubOwnerId:
+    Type: String
+    Default: "208042612"
+    Description: >-
+      Numeric ID of GitHubOwner. Repositories created after 2026-07-15 use the immutable
+      subject format repo:OWNER@OWNER_ID/REPO@REPO_ID:ref:refs/heads/BRANCH
   RepositoryPattern:
     Type: String
     Default: "*"
@@ -69,7 +75,10 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
               StringLike:
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOwner}/${RepositoryPattern}:ref:refs/heads/main
+                # GitHub の sub には2つの形式がある（2026-07-15 以降に作ったリポジトリは ID 付きの形式）
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOwner}/${RepositoryPattern}:ref:refs/heads/main
+                  - !Sub repo:${GitHubOwner}@${GitHubOwnerId}/${RepositoryPattern}@*:ref:refs/heads/main
       Policies:
         - PolicyName: assume-cdk-bootstrap-roles
           PolicyDocument:
