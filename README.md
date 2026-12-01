@@ -14,13 +14,12 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
 - 工程ごとのコマンド：[`.claude/commands/`](.claude/commands/)
 - ガードレール（main への push・マージ禁止、コミット前テスト）：[`.claude/settings.json`](.claude/settings.json)、[`.claude/hooks/guard.sh`](.claude/hooks/guard.sh)
 
-```
- 本人 ──指示──▶ 司令塔（Claude）：要件・設計・Issue化・レビュー
-                  │ Issue（ready）            ▲ PR（review）
-                  ▼                           │
-               Claude Code：実装・テスト・IaC ┘
- 本人 ──マージ──▶ GitHub Actions（OIDC）──▶ AWS
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img alt="GitHubでの運用フロー（本人・司令塔・Claude Code・GitHub Actionsの4レーン、12ステップ）" src="docs/images/flow-light.svg" width="680">
+</picture>
+
+各ステップの中身は [`docs/process/flow.md`](docs/process/flow.md) を参照。
 
 ## 文書は最小限
 

@@ -20,12 +20,27 @@
 
 ## 全体の流れ
 
-```
-本人の指示 ─▶ 仕様づくり（司令塔）─▶ G1 仕様ゲート ─▶ 凍結（spec-1）
-   ─▶ [ Issue化（司令塔）→ 着手前チェック・実装・テスト（Claude Code）→ G2 PR ] × Issueの数
-   ─▶ G3 節目ゲート（整合性・デモ・変更要求の採否）─▶ 次の段階へ（横に広げる）
-   ─▶ … ─▶ G4 完了
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/flow-dark.svg">
+  <img alt="GitHubでの運用フロー（本人・司令塔・Claude Code・GitHub Actionsの4レーン、12ステップ）" src="../images/flow-light.svg" width="680">
+</picture>
+
+| # | ステップ | 担当 | 中身 |
+|---|---|---|---|
+| ① | 指示 | 本人 | 作りたいものと参考にする案件を司令塔に伝える |
+| ② | 仕様PR | 司令塔 | spec・design・contracts を作り、G1セルフチェック票付きで仕様PRを出す |
+| ③ | G1 レビュー | Claude Code | 実装する立場でレビュー票を返す。指摘は司令塔へ。往復2回まで。何を作りたいかに関わる点だけ ❓ として本人へ |
+| ④ | G1 承認 | **本人** | 1枚のサマリーで判断し、仕様PRをマージ。タグ `spec-1` で凍結 |
+| ⑤ | Issue化 | 司令塔 | 1件1日以内に分け、受け入れ条件ID付きで `ready` |
+| ⑥ | 実装・テスト | Claude Code | 着手前チェック（不足は一括で返して `ready` を外す）→ `in-progress` → 実装・テスト → セルフチェック票付きPR → `review` |
+| ⑦ | CI | GitHub Actions | PRごとに `make lint`・`make test` |
+| ⑧ | G2 レビュー | 司令塔 | レビュー票で判定し、指摘は Claude Code へ。往復2回まで。通過したら本人に「マージ可」と3行の要約 |
+| ⑨ | G2 マージ | **本人** | マージ＝本番反映の承認 |
+| ⑩ | Deploy | GitHub Actions | OIDC で長期キーなしに AWS へ入り、CDK でデプロイ |
+| ⑪ | 受け入れ確認 | 司令塔 | デモURLで確認し `done`。status.md を更新。次の Issue は⑤へ |
+| ⑫ | G3 節目 | 司令塔 → **本人** | 食い違いと仮実装の残りを確認。本人はデモで判断し、変更要求の採否を決める。採用分は仕様更新PRで反映し `spec-2` へ |
+
+すべてのテーマが完了したら G4（完了ゲート）。図は `scripts/gen_flow_svg.py` で生成している。
 
 ゲートの詳細は [`gates.md`](gates.md)、仕様の凍結と変更は [`change-control.md`](change-control.md)。
 
