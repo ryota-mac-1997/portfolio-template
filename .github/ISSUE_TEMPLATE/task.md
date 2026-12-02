@@ -1,5 +1,5 @@
 ---
-name: タスク（司令塔 → Claude Code）
+name: （内部用）タスク：司令塔 → Claude Code
 about: 実装タスク。1件＝1日以内の大きさにする
 title: "[task] "
 labels: ""

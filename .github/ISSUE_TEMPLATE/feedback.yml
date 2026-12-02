@@ -1,0 +1,37 @@
+name: フィードバック（不具合・改善案・質問）
+description: 使ってみて気づいたことを教えてください
+title: "[feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        使ってくれてありがとうございます。気づいたことを気軽に書いてください。
+        セキュリティに関わる問題は、公開の Issue ではなく Security タブの「Report a vulnerability」からお願いします。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      options:
+        - 不具合
+        - 改善案
+        - 質問
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 内容
+      description: 何が起きたか、どうなるとよいか、何を知りたいか
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順（不具合のとき）
+      description: どう操作したら起きたか。エラーメッセージがあれば貼ってください（秘密情報は消してください）
+  - type: input
+    id: env
+    attributes:
+      label: 環境（分かれば）
+      placeholder: 例：macOS 15 / Python 3.12 / ブランチやコミット
