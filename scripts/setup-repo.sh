@@ -2,7 +2,8 @@
 # テーマ用リポジトリの初期設定（ラベルと Actions の変数）。
 #
 #   scripts/setup-repo.sh          … 足りないものを入れる（ラベルを作り、変数をテンプレートからコピーする）
-#   scripts/setup-repo.sh --check  … 確かめるだけ。足りなければ一覧を出して終了コード 1
+#   scripts/setup-repo.sh --check  … 確かめるだけ。そろっていれば終了コード 0、足りなければ一覧を出して終了コード 3
+#                                   （それ以外の終了コードは「チェック自体が失敗した」＝ gh のエラーなど）
 #
 # Claude Code の起動時のフック（.claude/hooks/session-start.sh）が --check を実行し、
 # 足りなければ Claude Code がこのスクリプトを実行する。手で実行してもよい。
@@ -47,7 +48,7 @@ done
 if [ "$mode" = "--check" ]; then
   if [ "${#missing[@]}" -eq 0 ]; then exit 0; fi
   printf '%s\n' "${missing[@]}"
-  exit 1
+  exit 3
 fi
 
 if [ "${#missing[@]}" -eq 0 ]; then
