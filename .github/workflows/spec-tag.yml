@@ -1,0 +1,73 @@
+# 仕様の凍結タグ（spec-1, spec-2, …）を自動で付ける。
+# - `spec` ラベルの付いた PR（仕様PR・仕様更新PR）がマージされたら、次の番号のタグを付ける
+# - テーマのリポジトリでまだタグが1つもなければ、main への push で spec-1 を付ける（最初の1回の保険）
+# - 明確化（spec §6 への追記）の PR には `spec` ラベルを付けないので、タグは上がらない
+# タグを付けるのはこのワークフローだけ。人も AI も手で付けない（docs/process/change-control.md）。
+name: spec-tag
+
+on:
+  pull_request:
+    types: [closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同じマージで pull_request と push の両方が動いても、順番に1つずつ処理する
+concurrency:
+  group: spec-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true &&
+       contains(github.event.pull_request.labels.*.name, 'spec'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 次のタグを決めて付ける
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+
+          # テンプレートのまま（仕様が未記入）のリポジトリでは何もしない
+          if grep -q '<!-- 数行で' docs/spec.md; then
+            echo "仕様が未記入のため、タグは付けない"
+            exit 0
+          fi
+
+          last=$(git tag -l 'spec-*' --sort=-v:refname | head -n 1)
+
+          # push のときは「タグが1つもない」場合だけ動く
+          if [ "$EVENT" = "push" ] && [ -n "$last" ]; then
+            echo "既に $last があるため、push では何もしない"
+            exit 0
+          fi
+
+          # タグを付ける対象：PR のマージなら main の先頭、それ以外は仕様のファイルを最後に変えたコミット
+          if [ "$EVENT" = "pull_request" ]; then
+            target=$(git rev-parse HEAD)
+          else
+            target=$(git log -1 --format=%H -- docs/spec.md docs/design.md contracts)
+          fi
+
+          # 同じコミットに既にタグがあれば何もしない（二重に付けない）
+          if git tag --points-at "$target" | grep -q '^spec-'; then
+            echo "対象のコミットには既にタグがある"
+            exit 0
+          fi
+
+          n=${last#spec-}
+          next="spec-$(( ${n:-0} + 1 ))"
+          git tag "$next" "$target"
+          git push origin "$next"
+          echo "タグ $next を $target に付けた"
