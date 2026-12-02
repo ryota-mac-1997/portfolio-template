@@ -42,7 +42,9 @@ npx aws-cdk@latest bootstrap aws://${ACCOUNT_ID}/${REGION}
 
 ## 3. GitHub のリポジトリ変数を設定する
 
-テーマごとのリポジトリで、Settings → Secrets and variables → Actions →「Variables」タブ：
+**テンプレート（portfolio-template）にだけ、手で1回設定する。** テーマごとのリポジトリには、Claude Code で開いたときに `scripts/setup-repo.sh` がテンプレートから自動でコピーする（起動時のフック `.claude/hooks/session-start.sh` が不足を見つける）。CDK のアプリがあるのに変数が無いと、Deploy は失敗して知らせる。
+
+テンプレートの Settings → Secrets and variables → Actions →「Variables」タブ：
 
 | 名前 | 値 |
 |---|---|

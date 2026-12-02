@@ -46,9 +46,8 @@ AI駆動開発のポートフォリオ用テンプレートリポジトリです
 ## テーマ用リポジトリの作り方
 
 1. GitHub で「Use this template」から新しいリポジトリを作る（最初は非公開）
-2. `scripts/setup-labels.sh <owner>/<repo>` でラベルを作る
-3. Settings → Actions → Variables に `AWS_DEPLOY_ROLE_ARN` と `AWS_REGION` を設定（[`docs/setup/aws-bootstrap.md`](docs/setup/aws-bootstrap.md)）
-4. 司令塔が `docs/spec.md`・`docs/design.md`・`contracts/` を作り、G1 を通す。`Makefile` の `test` / `lint` をテーマに合わせて設定する
+2. 手元にクローンし、Claude Code で開く。起動時のフックが初期設定（ラベルと Actions の変数 `AWS_DEPLOY_ROLE_ARN`・`AWS_REGION`）を確かめ、足りなければ Claude Code が `scripts/setup-repo.sh` で入れる（変数はテンプレートからコピー。[`docs/setup/aws-bootstrap.md`](docs/setup/aws-bootstrap.md)）
+3. 司令塔が `docs/spec.md`・`docs/design.md`・`contracts/` を作り、G1 を通す。`Makefile` の `test` / `lint` をテーマに合わせて設定する
 
 ## AWS について
 
