@@ -45,8 +45,16 @@ jobs:
       - name: Deploy
         run: make deploy
 
+  # 変数が未設定のとき：まだ CDK のアプリが無ければスキップ（成功）。
+  # CDK のアプリ（infra/cdk.json）があるのに未設定なら、入れ忘れなので失敗させて気づけるようにする。
   not-configured:
     if: ${{ vars.AWS_DEPLOY_ROLE_ARN == '' }}
     runs-on: ubuntu-latest
     steps:
-      - run: echo "AWS_DEPLOY_ROLE_ARN が未設定のため、デプロイをスキップしました（docs/setup/aws-bootstrap.md 参照）。"
+      - uses: actions/checkout@v4
+      - run: |
+          if [ -f infra/cdk.json ]; then
+            echo "::error::AWS_DEPLOY_ROLE_ARN が未設定です。Claude Code で scripts/setup-repo.sh を実行してください（docs/setup/aws-bootstrap.md 参照）。"
+            exit 1
+          fi
+          echo "AWS_DEPLOY_ROLE_ARN が未設定ですが、CDK のアプリがまだ無いためスキップしました。"
